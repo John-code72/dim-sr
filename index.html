@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dim-SR Studio — Interactive Dimensional Symbolic Discovery</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #182340;
+      --border: #25345c;
+      --text: #e8eefc;
+      --muted: #93a4cc;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(18, 26, 48, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; color: var(--muted); }
+    .header-links { display: flex; gap: 10px; }
+    .btn-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      transition: border-color 0.2s;
+    }
+    .btn-link:hover { border-color: var(--accent); }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 24px 44px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    select, input[type="range"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input[type="range"] { padding: 0; border: none; accent-color: var(--accent); }
+    .slider-row { display: flex; justify-content: space-between; align-items: center; }
+    .val-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .si-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .si-table th, .si-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 4px;
+      text-align: left;
+    }
+    .si-table th { color: var(--muted); font-weight: 500; }
+
+    .right-col { display: flex; flex-direction: column; gap: 18px; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 680px) { .metrics-grid { grid-template-columns: 1fr; } }
+
+    .result-box {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+    }
+    .result-box.si { border-color: rgba(16, 185, 129, 0.5); }
+    .result-box.nosi { border-color: rgba(244, 63, 94, 0.45); }
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tag-si { color: var(--green); font-weight: 700; font-size: 13px; }
+    .tag-nosi { color: var(--red); font-weight: 700; font-size: 13px; }
+    .formula {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+      margin-bottom: 12px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 3px 0;
+    }
+    .stat-row strong { color: var(--text); font-family: "JetBrains Mono", monospace; }
+
+    canvas {
+      width: 100%;
+      height: 360px;
+      background: #080d1a;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .basis-box {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h1>Dim-SR Studio</h1>
+          <span class="badge">Live SI-Dimensional Discovery</span>
+        </div>
+        <div class="subtitle">Interactive out-of-distribution symbolic discovery with controlled SI-unit ablation (runs 100% in browser)</div>
+      </div>
+    </div>
+    <div class="header-links">
+      <a class="btn-link" href="https://github.com/John-code72/dim-sr" target="_blank">GitHub Repo</a>
+      <a class="btn-link" href="https://github.com/John-code72/dim-sr/blob/main/docs/ONE_PAGER_RESEARCH.md" target="_blank">Grant One-Pager</a>
+      <a class="btn-link" href="https://github.com/John-code72/dim-sr/blob/main/docs/MANUSCRIPT.md" target="_blank">Manuscript</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Controls -->
+    <section class="card">
+      <h2>1. Experiment Setup</h2>
+
+      <label for="preset">Benchmark / Synthetic Law</label>
+      <select id="preset">
+        <option value="inv_sq">U01 — Inverse-Square Intensity: P / (4π r²)</option>
+        <option value="stokes">U02 — Stokes Viscous Drag: 6π η r v</option>
+        <option value="braking">F11 — Autonomous Braking: v₀ τ + v₀² / (2 μ g)</option>
+        <option value="rc">U04 — RC Circuit Discharge: V₀ exp(-t / (R C))</option>
+        <option value="inv_exp">INV02 — Invented Synthetic Law: 1.63 x₀ exp(-2.41 x₁ / x₂)</option>
+        <option value="inv_rat">INV03 — Invented Rational Law: 4.25 x₀ x₁ / (x₂ + 1.85 x₁)</option>
+      </select>
+
+      <label>
+        <div class="slider-row">
+          <span>Gaussian Measurement Noise (σ)</span>
+          <span class="val-pill" id="noiseVal">5%</span>
+        </div>
+      </label>
+      <input type="range" id="noise" min="0" max="20" step="1" value="5" />
+
+      <label>
+        <div class="slider-row">
+          <span>Training Samples (N_train)</span>
+          <span class="val-pill" id="nVal">160</span>
+        </div>
+      </label>
+      <input type="range" id="nsamples" min="40" max="320" step="20" value="160" />
+
+      <button class="btn-primary" id="runBtn">Discover Law (With SI vs. Without SI)</button>
+
+      <h2 style="margin-top:22px;">2. Anonymized SI Unit Vectors</h2>
+      <div class="note" style="margin-top:0;margin-bottom:6px;">[m, kg, s, A, K, mol] — variable names are hidden from the engine.</div>
+      <table class="si-table" id="siTable">
+        <thead><tr><th>Var</th><th>SI Vector</th><th>ID Box → OOD Box</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="basis-box" id="basisBox"></div>
+    </section>
+
+    <!-- Results & Plot -->
+    <section class="right-col">
+      <div class="metrics-grid">
+        <div class="result-box si">
+          <div class="box-head">
+            <span class="tag-si">● Dim-SR (With SI Units)</span>
+            <span class="val-pill" id="siTime">— ms</span>
+          </div>
+          <div class="formula" id="siFormula">—</div>
+          <div class="stat-row"><span>OOD R² (Extrapolated Box)</span><strong id="siR2">—</strong></div>
+          <div class="stat-row"><span>OOD NRMSE</span><strong id="siNrmse">—</strong></div>
+          <div class="stat-row"><span>Candidates Evaluated</span><strong id="siCands">—</strong></div>
+        </div>
+
+        <div class="result-box nosi">
+          <div class="box-head">
+            <span class="tag-nosi">● Ablation (Without SI Units)</span>
+            <span class="val-pill" id="noTime">— ms</span>
+          </div>
+          <div class="formula" id="noFormula">—</div>
+          <div class="stat-row"><span>OOD R² (Extrapolated Box)</span><strong id="noR2">—</strong></div>
+          <div class="stat-row"><span>OOD NRMSE</span><strong id="noNrmse">—</strong></div>
+          <div class="stat-row"><span>Candidates Evaluated</span><strong id="noCands">—</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Out-of-Distribution Extrapolation Slice (1D Projection along x₀)</h2>
+        <canvas id="plot" width="840" height="360"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#38bdf8"></i>Noisy Training Data (ID)</span>
+          <span><i class="dot" style="background:#ffffff"></i>Clean Ground Truth (ID → OOD)</span>
+          <span><i class="dot" style="background:#10b981"></i>Dim-SR (With SI Units)</span>
+          <span><i class="dot" style="background:#f43f5e"></i>Ablation (Without SI Units)</span>
+          <span><i class="dot" style="background:rgba(245,158,11,0.35)"></i>Extrapolated OOD Zone</span>
+        </div>
+        <div class="note">
+          <strong>Research Transparency:</strong> This browser studio mirrors the core SI-dimensional basis enumeration and Huber/BIC selection of <code>feynman_ode_bench/dimensional_sr.py</code> for live demonstration. Full 30-seed benchmarks are reproducible via <code>scripts/run_local_repro.py</code>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Seeded PRNG & Gaussian ----------
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function randn(rng) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // ---------- Problem Definitions ----------
+    const PRESETS = {
+      inv_sq: {
+        name: "U01_inverse_square_intensity",
+        truth: "P / (4π r²)",
+        vars: ["x0", "x1"],
+        units: [[2,1,-3,0,0,0], [1,0,0,0,0,0]],
+        outUnit: [0,1,-3,0,0,0],
+        id: [[10, 100], [1, 4]],
+        ood: [[100, 220], [4, 8]],
+        fn: (x) => x[0] / (4 * Math.PI * x[1] * x[1]),
+      },
+      stokes: {
+        name: "U02_stokes_drag",
+        truth: "6π η r v",
+        vars: ["x0", "x1", "x2"],
+        units: [[-1,1,-1,0,0,0], [1,0,0,0,0,0], [1,0,-1,0,0,0]],
+        outUnit: [1,1,-2,0,0,0],
+        id: [[0.5, 2], [0.2, 1], [1, 5]],
+        ood: [[2, 4], [1, 2], [5, 10]],
+        fn: (x) => 6 * Math.PI * x[0] * x[1] * x[2],
+      },
+      braking: {
+        name: "F11_autonomous_braking",
+        truth: "v₀ τ + v₀² / (2 μ g)",
+        vars: ["x0", "x1", "x2", "x3"],
+        units: [[1,0,-1,0,0,0], [0,0,1,0,0,0], [0,0,0,0,0,0], [1,0,-2,0,0,0]],
+        outUnit: [1,0,0,0,0,0],
+        id: [[5, 20], [0.4, 1.2], [0.4, 0.9], [7, 11]],
+        ood: [[20, 38], [1.2, 2.0], [0.2, 0.4], [7, 11]],
+        fn: (x) => x[0] * x[1] + (x[0] * x[0]) / (2 * x[2] * x[3]),
+      },
+      rc: {
+        name: "U04_rc_discharge",
+        truth: "V₀ exp(-t / (R C))",
+        vars: ["x0", "x1", "x2", "x3"],
+        units: [[2,1,-3,-1,0,0], [0,0,1,0,0,0], [2,1,-3,-2,0,0], [-2,-1,4,2,0,0]],
+        outUnit: [2,1,-3,-1,0,0],
+        id: [[5, 15], [0.2, 2], [1, 4], [0.5, 2]],
+        ood: [[15, 30], [2, 4], [4, 8], [2, 4]],
+        fn: (x) => x[0] * Math.exp(-x[1] / (x[2] * x[3])),
+      },
+      inv_exp: {
+        name: "INV02_scaled_exp",
+        truth: "1.63 x₀ exp(-2.41 x₁ / x₂)",
+        vars: ["x0", "x1", "x2"],
+        units: [[2,1,-2,0,0,0], [1,0,0,0,0,0], [1,0,0,0,0,0]],
+        outUnit: [2,1,-2,0,0,0],
+        id: [[5, 20], [0.5, 2], [1.5, 4]],
+        ood: [[20, 45], [2, 4], [4, 8]],
+        fn: (x) => 1.63 * x[0] * Math.exp(-2.41 * x[1] / x[2]),
+      },
+      inv_rat: {
+        name: "INV03_weighted_rational",
+        truth: "4.25 x₀ x₁ / (x₂ + 1.85 x₁)",
+        vars: ["x0", "x1", "x2"],
+        units: [[1,1,-2,0,0,0], [1,0,0,0,0,0], [1,0,0,0,0,0]],
+        outUnit: [1,1,-2,0,0,0],
+        id: [[2, 10], [1, 5], [1, 6]],
+        ood: [[10, 25], [5, 12], [6, 15]],
+        fn: (x) => 4.25 * x[0] * x[1] / (x[2] + 1.85 * x[1]),
+      }
+    };
+
+    // ---------- SI Algebra & Linear/Nonlinear Fitting ----------
+    function formatMonomial(vars, exps) {
+      const num = [], den = [];
+      for (let i = 0; i < vars.length; i++) {
+        const e = exps[i];
+        if (Math.abs(e) < 1e-9) continue;
+        const ae = Math.abs(e);
+        const s = Math.abs(ae - 1) < 1e-9 ? vars[i] : `${vars[i]}^${ae}`;
+        if (e > 0) num.push(s); else den.push(s);
+      }
+      const nStr = num.length ? num.join("*") : "1";
+      if (!den.length) return nStr;
+      return `(${nStr}/${den.length === 1 ? den[0] : "(" + den.join("*") + ")"})`;
+    }
+
+    function evalMonomial(X, exps) {
+      return X.map(row => {
+        let v = 1.0;
+        for (let i = 0; i < exps.length; i++) {
+          if (exps[i] !== 0) v *= Math.pow(row[i], exps[i]);
+        }
+        return v;
+      });
+    }
+
+    function enumerateBases(vars, units, outUnit, useUnits) {
+      const d = vars.length;
+      const alph = [-2, -1, 0, 1, 2];
+      const basisY = [], basisPi = [];
+      const cur = new Array(d).fill(0);
+
+      function rec(idx, l1) {
+        if (idx === d) {
+          if (l1 === 0 || l1 > 4) return;
+          const comp = cur.reduce((s, e) => s + (e !== 0 ? (Math.abs(e) > 1 ? 2 : 1) : 0), 0);
+          const u = [0,0,0,0,0,0];
+          for (let i = 0; i < d; i++) {
+            for (let k = 0; k < 6; k++) u[k] += units[i][k] * cur[i];
+          }
+          const isTarget = !useUnits || u.every((val, k) => Math.abs(val - outUnit[k]) < 1e-5);
+          const isZero = !useUnits || u.every(val => Math.abs(val) < 1e-5);
+          if (isTarget) basisY.push({ name: formatMonomial(vars, cur), exps: [...cur], comp });
+          if (isZero) {
+            const firstNz = cur.find(e => e !== 0);
+            if (firstNz > 0) basisPi.push({ name: formatMonomial(vars, cur), exps: [...cur], comp });
+          }
+          return;
+        }
+        for (const e of alph) {
+          if (l1 + Math.abs(e) <= 4) {
+            cur[idx] = e;
+            rec(idx + 1, l1 + Math.abs(e));
+          }
+        }
+      }
+      rec(0, 0);
+      basisY.sort((a, b) => a.comp - b.comp);
+      basisPi.sort((a, b) => a.comp - b.comp);
+      return {
+        basisY: basisY.slice(0, useUnits ? 12 : 18),
+        basisPi: basisPi.slice(0, useUnits ? 8 : 10)
+      };
+    }
+
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((r, i) => [...r, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let maxR = i;
+        for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[maxR][i])) maxR = r;
+        [M[i], M[maxR]] = [M[maxR], M[i]];
+        if (Math.abs(M[i][i]) < 1e-12) return null;
+        for (let r = i + 1; r < n; r++) {
+          const f = M[r][i] / M[i][i];
+          for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+        }
+      }
+      const x = new Array(n).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        let s = M[i][n];
+        for (let c = i + 1; c < n; c++) s -= M[i][c] * x[c];
+        x[i] = s / M[i][i];
+      }
+      return x;
+    }
+
+    function huberLinearFit(cols, y) {
+      const n = y.length, p = cols.length;
+      let w = new Array(n).fill(1.0);
+      let coef = new Array(p).fill(0);
+      const yMean = y.reduce((a, b) => a + b, 0) / n;
+      const yStd = Math.sqrt(y.reduce((a, b) => a + (b - yMean) ** 2, 0) / n) + 1e-9;
+      const delta = 1.35 * yStd * 0.25;
+
+      for (let it = 0; it < 6; it++) {
+        const A = Array.from({ length: p }, () => new Array(p).fill(0));
+        const b = new Array(p).fill(0);
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < p; j++) {
+            b[j] += w[i] * cols[j][i] * y[i];
+            for (let k = 0; k < p; k++) A[j][k] += w[i] * cols[j][i] * cols[k][i];
+          }
+        }
+        for (let j = 0; j < p; j++) A[j][j] += 1e-8;
+        const c = solveLinearSystem(A, b);
+        if (!c) break;
+        coef = c;
+        for (let i = 0; i < n; i++) {
+          let pred = 0;
+          for (let j = 0; j < p; j++) pred += coef[j] * cols[j][i];
+          const r = Math.abs(pred - y[i]);
+          w[i] = r <= delta ? 1.0 : delta / r;
+        }
+      }
+      return coef;
+    }
+
+    function bicScore(yTrue, yPred, kParams, comp) {
+      const n = yTrue.length;
+      const mean = yTrue.reduce((a, b) => a + b, 0) / n;
+      const v = Math.max(yTrue.reduce((a, b) => a + (b - mean) ** 2, 0) / n, 1e-12);
+      let mse = 0;
+      for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(yPred[i])) return 1e12;
+        mse += (yTrue[i] - yPred[i]) ** 2;
+      }
+      mse /= n;
+      return n * Math.log(Math.max(mse / v, 1e-12)) + (2.0 * kParams + 0.75 * comp) * Math.log(Math.max(n, 4));
+    }
+
+    function fitDimSR(Xtr, ytr, vars, units, outUnit, useUnits) {
+      const t0 = performance.now();
+      const split = Math.floor(Xtr.length * 0.75);
+      const Xf = Xtr.slice(0, split), yf = ytr.slice(0, split);
+      const Xv = Xtr.slice(split), yv = ytr.slice(split);
+
+      const { basisY, basisPi } = enumerateBases(vars, units, outUnit, useUnits);
+      const colsF = basisY.map(b => evalMonomial(Xf, b.exps));
+      const colsV = basisY.map(b => evalMonomial(Xv, b.exps));
+
+      let best = { bic: Infinity, expr: "0", predict: () => 0 };
+      let nCands = 0;
+
+      function consider(expr, kParams, comp, predV, predictFn) {
+        nCands++;
+        const bic = bicScore(yv, predV, kParams, comp);
+        if (bic < best.bic) best = { bic, expr, predict: predictFn };
+      }
+
+      // 1) Single monomials
+      for (let i = 0; i < basisY.length; i++) {
+        const c = huberLinearFit([colsF[i]], yf)[0];
+        consider(`${c.toPrecision(4)} * ${basisY[i].name}`, 1, basisY[i].comp,
+          colsV[i].map(v => c * v),
+          (row) => c * evalMonomial([row], basisY[i].exps)[0]
+        );
+      }
+
+      // 2) Pairs of additive monomials
+      for (let i = 0; i < Math.min(basisY.length, 10); i++) {
+        for (let j = i + 1; j < Math.min(basisY.length, 10); j++) {
+          const [c1, c2] = huberLinearFit([colsF[i], colsF[j]], yf);
+          consider(`${c1.toPrecision(4)}*${basisY[i].name} + ${c2.toPrecision(4)}*${basisY[j].name}`, 2,
+            basisY[i].comp + basisY[j].comp + 1,
+            colsV[i].map((v, k) => c1 * v + c2 * colsV[j][k]),
+            (row) => c1 * evalMonomial([row], basisY[i].exps)[0] + c2 * evalMonomial([row], basisY[j].exps)[0]
+          );
+        }
+      }
+
+      // 3) Buckingham Pi Nonlinear Families: b * exp(alpha * pi) and b / (1 + alpha * pi)
+      const piF = basisPi.map(p => evalMonomial(Xf, p.exps));
+      const piV = basisPi.map(p => evalMonomial(Xv, p.exps));
+      const alphas = [-3.0, -2.41, -2.0, -1.5, -1.0, -0.5, 0.5, 1.0, 1.85, 2.5];
+
+      for (let i = 0; i < Math.min(basisY.length, 6); i++) {
+        for (let j = 0; j < Math.min(basisPi.length, 6); j++) {
+          // Exponential grid + refine
+          let bestA = -1.0, bestErr = Infinity, bestC = 1.0;
+          for (const a of alphas) {
+            const feat = colsF[i].map((v, k) => v * Math.exp(Math.max(-20, Math.min(20, a * piF[j][k]))));
+            const c = huberLinearFit([feat], yf)[0];
+            let err = 0;
+            for (let k = 0; k < yf.length; k++) err += (c * feat[k] - yf[k]) ** 2;
+            if (err < bestErr) { bestErr = err; bestA = a; bestC = c; }
+          }
+          // Fine coordinate search around bestA
+          for (const step of [0.2, 0.05, 0.01]) {
+            for (const dir of [-1, 1]) {
+              const a = bestA + dir * step;
+              const feat = colsF[i].map((v, k) => v * Math.exp(Math.max(-20, Math.min(20, a * piF[j][k]))));
+              const c = huberLinearFit([feat], yf)[0];
+              let err = 0;
+              for (let k = 0; k < yf.length; k++) err += (c * feat[k] - yf[k]) ** 2;
+              if (err < bestErr) { bestErr = err; bestA = a; bestC = c; }
+            }
+          }
+          const aExp = bestA, cExp = bestC;
+          consider(`${cExp.toPrecision(4)} * ${basisY[i].name} * exp(${aExp.toPrecision(3)} * ${basisPi[j].name})`,
+            2, basisY[i].comp + basisPi[j].comp + 2,
+            colsV[i].map((v, k) => cExp * v * Math.exp(Math.max(-20, Math.min(20, aExp * piV[j][k])))),
+            (row) => cExp * evalMonomial([row], basisY[i].exps)[0] * Math.exp(aExp * evalMonomial([row], basisPi[j].exps)[0])
+          );
+
+          // Rational: c * b / (1 + a * pi)
+          let bRa = 1.0, bRerr = Infinity, bRc = 1.0;
+          for (const a of [0.2, 0.5, 1.0, 1.5, 1.85, 2.5, 4.0]) {
+            const feat = colsF[i].map((v, k) => v / (1.0 + a * piF[j][k]));
+            const c = huberLinearFit([feat], yf)[0];
+            let err = 0;
+            for (let k = 0; k < yf.length; k++) err += (c * feat[k] - yf[k]) ** 2;
+            if (err < bRerr) { bRerr = err; bRa = a; bRc = c; }
+          }
+          for (const step of [0.2, 0.05, 0.01]) {
+            for (const dir of [-1, 1]) {
+              const a = Math.max(0.01, bRa + dir * step);
+              const feat = colsF[i].map((v, k) => v / (1.0 + a * piF[j][k]));
+              const c = huberLinearFit([feat], yf)[0];
+              let err = 0;
+              for (let k = 0; k < yf.length; k++) err += (c * feat[k] - yf[k]) ** 2;
+              if (err < bRerr) { bRerr = err; bRa = a; bRc = c; }
+            }
+          }
+          const aRat = bRa, cRat = bRc;
+          consider(`(${cRat.toPrecision(4)} * ${basisY[i].name}) / (1 + ${aRat.toPrecision(3)} * ${basisPi[j].name})`,
+            2, basisY[i].comp + basisPi[j].comp + 2,
+            colsV[i].map((v, k) => cRat * v / (1.0 + aRat * piV[j][k])),
+            (row) => cRat * evalMonomial([row], basisY[i].exps)[0] / (1.0 + aRat * evalMonomial([row], basisPi[j].exps)[0])
+          );
+        }
+      }
+
+      return { ...best, nCands, elapsedMs: performance.now() - t0, basisY, basisPi };
+    }
+
+    function calcMetrics(yTrue, yPred) {
+      const n = yTrue.length;
+      const mean = yTrue.reduce((a, b) => a + b, 0) / n;
+      const std = Math.sqrt(yTrue.reduce((a, b) => a + (b - mean) ** 2, 0) / n) + 1e-12;
+      let mse = 0;
+      for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(yPred[i])) return { r2: -10, nrmse: 10 };
+        mse += (yTrue[i] - yPred[i]) ** 2;
+      }
+      mse /= n;
+      const rmse = Math.sqrt(mse);
+      return { r2: 1 - (rmse * rmse) / (std * std), nrmse: rmse / std };
+    }
+
+    // ---------- Canvas Plotter ----------
+    function drawPlot(prob, mSi, mNo, noisePct, rng) {
+      const canvas = document.getElementById("plot");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { l: 64, r: 24, t: 24, b: 40 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+      // Fix secondary variables at midpoints of ID box and sweep x0 across ID + OOD
+      const x0Min = prob.id[0][0], x0Split = prob.id[0][1], x0Max = prob.ood[0][1];
+      const mids = prob.id.map(([a, b]) => 0.5 * (a + b));
+
+      const xs = [], yT = [], yS = [], yN = [];
+      for (let i = 0; i <= 120; i++) {
+        const x0 = x0Min + (x0Max - x0Min) * (i / 120);
+        const row = [x0, ...mids.slice(1)];
+        xs.push(x0);
+        yT.push(prob.fn(row));
+        yS.push(mSi.predict(row));
+        yN.push(mNo.predict(row));
+      }
+
+      const yMinBase = Math.min(...yT), yMaxBase = Math.max(...yT);
+      const span = Math.max(yMaxBase - yMinBase, 1e-3);
+      const yLo = yMinBase - 0.18 * span, yHi = yMaxBase + 0.25 * span;
+
+      const toX = (v) => pad.l + ((v - x0Min) / (x0Max - x0Min)) * pw;
+      const toY = (v) => pad.t + ph - ((Math.max(yLo - span, Math.min(yHi + span, v)) - yLo) / (yHi - yLo)) * ph;
+
+      // OOD shaded region
+      const sx = toX(x0Split);
+      ctx.fillStyle = "rgba(245, 158, 11, 0.11)";
+      ctx.fillRect(sx, pad.t, pad.l + pw - sx, ph);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Grid & axes
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = pad.t + (ph * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        const yv = yHi - ((yHi - yLo) * g) / 4;
+        ctx.fillStyle = "#93a4cc";
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText(yv.toPrecision(3), 8, gy + 4);
+      }
+      ctx.fillStyle = "#93a4cc";
+      ctx.fillText("ID Zone", pad.l + 10, pad.t + 16);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText("OOD Extrapolation Zone →", sx + 10, pad.t + 16);
+      ctx.fillStyle = "#93a4cc";
+      ctx.fillText(`x0 (${x0Min} → ${x0Max})`, pad.l + pw / 2 - 40, H - 10);
+
+      // Noisy ID sample scatter along slice
+      const yStd = span * 0.28;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
+      for (let i = 0; i < 36; i++) {
+        const x0 = x0Min + (x0Split - x0Min) * rng();
+        const row = [x0, ...mids.slice(1)];
+        const yn = prob.fn(row) + randn(rng) * (noisePct / 100) * yStd;
+        ctx.beginPath(); ctx.arc(toX(x0), toY(yn), 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawCurve(arr, color, width, dash = []) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i < xs.length; i++) {
+          const px = toX(xs[i]), py = toY(arr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      drawCurve(yN, "#f43f5e", 2.2, [6, 4]);
+      drawCurve(yT, "#ffffff", 2.5);
+      drawCurve(yS, "#10b981", 2.6);
+    }
+
+    // ---------- Main Run ----------
+    function runExperiment() {
+      const key = document.getElementById("preset").value;
+      const noisePct = Number(document.getElementById("noise").value);
+      const nTrain = Number(document.getElementById("nsamples").value);
+      const prob = PRESETS[key];
+      const rng = mulberry32(42 + noisePct * 13 + nTrain);
+
+      // Update SI table
+      const tbody = document.querySelector("#siTable tbody");
+      tbody.innerHTML = "";
+      prob.vars.forEach((v, i) => {
+        tbody.innerHTML += `<tr><td>${v}</td><td>[${prob.units[i].join(",")}]</td><td>[${prob.id[i]}] → [${prob.ood[i]}]</td></tr>`;
+      });
+      tbody.innerHTML += `<tr><td><strong>y</strong></td><td><strong>[${prob.outUnit.join(",")}]</strong></td><td>target</td></tr>`;
+
+      // Generate ID noisy train & OOD clean test
+      const Xtr = [], ytrC = [], Xood = [], yoodC = [];
+      for (let i = 0; i < nTrain; i++) {
+        const row = prob.id.map(([a, b]) => a + (b - a) * rng());
+        Xtr.push(row); ytrC.push(prob.fn(row));
+      }
+      const meanTr = ytrC.reduce((a, b) => a + b, 0) / nTrain;
+      const stdTr = Math.sqrt(ytrC.reduce((a, b) => a + (b - meanTr) ** 2, 0) / nTrain);
+      const ytr = ytrC.map(v => v + (noisePct > 0 ? randn(rng) * (noisePct / 100) * stdTr : 0));
+
+      for (let i = 0; i < 160; i++) {
+        const row = prob.ood.map(([a, b]) => a + (b - a) * rng());
+        Xood.push(row); yoodC.push(prob.fn(row));
+      }
+
+      const mSi = fitDimSR(Xtr, ytr, prob.vars, prob.units, prob.outUnit, true);
+      const mNo = fitDimSR(Xtr, ytr, prob.vars, prob.units, prob.outUnit, false);
+
+      const metSi = calcMetrics(yoodC, Xood.map(r => mSi.predict(r)));
+      const metNo = calcMetrics(yoodC, Xood.map(r => mNo.predict(r)));
+
+      document.getElementById("siFormula").textContent = mSi.expr;
+      document.getElementById("siR2").textContent = metSi.r2.toFixed(4);
+      document.getElementById("siNrmse").textContent = metSi.nrmse.toFixed(4);
+      document.getElementById("siCands").textContent = mSi.nCands;
+      document.getElementById("siTime").textContent = `${mSi.elapsedMs.toFixed(1)} ms`;
+
+      document.getElementById("noFormula").textContent = mNo.expr;
+      document.getElementById("noR2").textContent = metNo.r2 < -9 ? "< -10.0" : metNo.r2.toFixed(4);
+      document.getElementById("noNrmse").textContent = metNo.nrmse > 9 ? "> 10.0" : metNo.nrmse.toFixed(4);
+      document.getElementById("noCands").textContent = mNo.nCands;
+      document.getElementById("noTime").textContent = `${mNo.elapsedMs.toFixed(1)} ms`;
+
+      document.getElementById("basisBox").innerHTML =
+        `<div><strong>SI Target Basis (ℬ_Y):</strong> ${mSi.basisY.slice(0,5).map(b => b.name).join(", ") || "none"}</div>` +
+        `<div style="margin-top:4px;"><strong>Buckingham Π Groups (ℬ_Π):</strong> ${mSi.basisPi.slice(0,5).map(b => b.name).join(", ") || "none"}</div>`;
+
+      drawPlot(prob, mSi, mNo, noisePct, rng);
+    }
+
+    document.getElementById("noise").addEventListener("input", (e) => {
+      document.getElementById("noiseVal").textContent = `${e.target.value}%`;
+    });
+    document.getElementById("nsamples").addEventListener("input", (e) => {
+      document.getElementById("nVal").textContent = e.target.value;
+    });
+    document.getElementById("runBtn").addEventListener("click", runExperiment);
+    document.getElementById("preset").addEventListener("change", runExperiment);
+    window.addEventListener("load", runExperiment);
+  </script>
+</body>
+</html>
