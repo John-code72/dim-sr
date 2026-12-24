@@ -1,4 +1,4 @@
-# Dim-SR — Independent Research Grant Application (Science & Foundations Version)
+# Dim-SR — Independent Research Grant Application
 
 > **Funding Ask:** **$1,000–$2,000 USD** exploratory research grant (full or partial) to **validate Dim-SR against external baselines (`PySR`, `Operon`, `Φ-SO`), with an independent code and reproducibility audit**, leading to open peer-reviewed publication.
 
@@ -30,17 +30,17 @@ In preliminary internal evaluations across **30 equations** and **7 Gaussian noi
 *Note:* Per-equation confidence intervals, audit of the unconstrained baseline, and matched-budget comparisons against external SR engines (`PySR`, `Operon`, `Φ-SO`) and external suites (`SRBench`, `LLM-SRBench`) are **planned deliverables** of this grant.
 
 ## 4. Six-Month Deliverables & Go / No-Go Criterion
-* **Months 1–2:** Frozen harness & matched-budget benchmarking vs. `PySR`, `Operon`, and unit-guided **`Φ-SO`** (with per-equation confidence intervals).
+* **Months 1–2:** Frozen harness & matched-budget benchmarking on **10 held-out laws × 5 seeds × 3 noise levels (`0%`, `5%`, `20%`) × 3 CPU engines (`Dim-SR`, `PySR`, `Operon`) = 450 runs (~113 CPU-node-hours at 15 min/run)** plus **`Φ-SO`** (~150 GPU-hours).
 * **Months 3–4:** Non-Gaussian corruption tests (outliers, heteroscedastic noise, missing values) + planned evaluation on external reference suites (`SRBench`, `LLM-SRBench`).
 * **Months 5–6:** Independent code/reproducibility audit, public MIT-licensed GitHub repository, arXiv preprint, and submission to *Machine Learning: Science and Technology*.
 
-> **Success Criterion:** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. If it shows no advantage, we will report this openly and will not proceed to Stage 2.*
+> **Success Criterion:** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. Advantage is defined a priori as a higher `SymMatch` rate on held-out laws, with a 95% per-equation bootstrap confidence interval of the difference strictly above zero. If it shows no advantage, we will report this openly and will not proceed to any follow-on prototyping.*
 
 ## 5. Lean Budget ($2,000 USD — Partial Grants Starting at $1,000 USD Welcomed)
-* **CPU/GPU Cloud Compute ($800 — ~120 CPU-node-h + ~150–200 GPU-h)** | **Independent Code & Methodological Audit ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
+* **CPU/GPU Cloud Compute ($800 — ~113 CPU-node-hours for 450 `Dim-SR`/`PySR`/`Operon` runs + ~150 GPU-hours for `Φ-SO` & external suites)** | **Independent Code & Methodological Audit ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
 
 ## 6. About the Researcher
-**Mauricette John Stevens** (Haiti) studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Not formally trained in mathematics or AI, he approaches this project from an interest in psychology, human learning, and cause-and-effect—prototyping `Dim-SR` with AI-assisted tools and explicitly budgeting for an independent methodological and code audit to uphold scientific rigor.
+Mauricette John Stevens is an independent researcher based in Haiti who studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Drawing on an interest in human learning and causal reasoning, he built the `Dim-SR` prototype with AI-assisted tools. As he has no formal training in mathematics or AI, this proposal budgets for an independent methodological and code audit.
 
 ---
 *Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: https://github.com/John-code72/dim-sr*

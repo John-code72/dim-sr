@@ -40,7 +40,7 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 | **Month 5** | Code cleanup, unit tests, and independent code/reproducibility audit | Public reproducible GitHub repository |
 | **Month 6** | Manuscript finalization & peer-reviewed submission | arXiv preprint & journal submission (*MLST*) |
 
-> **Success Criterion (Go / No-Go Decision Rule):** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. If it shows no advantage, we will report this openly and will not proceed to Stage 2.*
+> **Success Criterion (Go / No-Go Decision Rule):** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. Advantage is defined a priori as a higher `SymMatch` rate on held-out laws, with a 95% per-equation bootstrap confidence interval of the difference strictly above zero. If it shows no advantage, we will report this openly and will not proceed to any follow-on prototyping.*
 
 ---
 
@@ -48,7 +48,7 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 
 | Budget Category | Allocation (USD) | Purpose |
 | :--- | :---: | :--- |
-| **CPU/GPU Cloud Compute** | **$800** | ~120 multi-core CPU-node-hours (`PySR`, `Operon`, `Dim-SR` sweeps) + ~150–200 GPU-hours (`Φ-SO` RL & external suites) |
+| **CPU/GPU Cloud Compute** | **$800** | ~113 CPU-node-hours (10 held-out laws × 5 seeds × 3 noise levels × 3 engines = 450 runs at ~15 min/run) + ~150 GPU-hours (`Φ-SO` RL & external suites) |
 | **Experiments & Benchmarks** | **$300** | Extended non-Gaussian noise sweeps, ODE suites, and synthetic law suites |
 | **Independent Code & Methodological Audit** | **$350** | Honorarium for an independent collaborator to audit code, methodology, and script reproducibility |
 | **Infrastructure & Storage** | **$150** | Cloud volumes (~80 GB), experiment tracking, and permanent artifact archiving |
@@ -59,7 +59,7 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 ---
 
 ## 6. About the Researcher & Two-Stage Path
-* **Researcher Background:** **Mauricette John Stevens** (Haiti) studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Coming from psychology rather than a formal mathematics or AI background, he explores how systems can learn cause-and-effect rather than pure memorization—building the `Dim-SR` prototype with AI-assisted development tools and explicitly budgeting for an independent technical and methodological audit to ensure scientific rigor.
+* **Researcher Background:** Mauricette John Stevens is an independent researcher based in Haiti who studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Drawing on an interest in human learning and causal reasoning, he built the `Dim-SR` prototype with AI-assisted tools. As he has no formal training in mathematics or AI, this proposal budgets for an independent methodological and code audit.
 * **Stage 1 — Scientific Validation (Current Ask, Months 1–6):** Establish public reproducibility, matched-budget comparisons against `Φ-SO`/`PySR`/`Operon`, and honest failure boundaries.
 * **Stage 2 — Industrial Prototyping (Conditional on Stage 1):** Only if Stage 1 demonstrates a clear advantage, test on real experimental sensor streams with robotics or engineering partners.
 
