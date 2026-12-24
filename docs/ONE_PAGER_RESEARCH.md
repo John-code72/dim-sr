@@ -38,7 +38,7 @@ In preliminary internal evaluations across **30 equations** and **7 Gaussian noi
 
 ## 5. Lean Budget ($2,000 USD — Partial Grants Starting at $1,000 USD Welcomed)
 * **CPU/GPU Cloud Compute ($800 — ~150 CPU-node-hours for the 600-run comparison, plus additional compute for external suites)** | **Independent Code, Methodological Audit & Auditor-Authored Blind Test Laws ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
-* *Partial funding scope:* **With $1,000, we will deliver the 600-run comparison and the independent audit with its blind test laws.**
+* *Partial funding scope:* **With $1,000, we will deliver the 600-run comparison and the independent audit with its blind test laws.** (*$1,000 scenario: compute $450, audit and blind test laws $350, storage $100, reserve $100.*)
 
 ## 6. About the Researcher
 Mauricette John Stevens is an independent researcher based in Haiti who studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Drawing on an interest in human learning and causal reasoning, he built the `Dim-SR` prototype with AI-assisted tools. As he has no formal training in mathematics or AI, this proposal budgets for an independent methodological and code audit.

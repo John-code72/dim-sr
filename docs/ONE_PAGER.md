@@ -56,6 +56,8 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 | **Technical Reserve** | **$200** | Contingency for additional compute or reviewer-requested ablations |
 | **Total Requested** | **$2,000** | **With $1,000, we will deliver the 600-run comparison and the independent audit with its blind test laws.** |
 
+*$1,000 scenario: compute $450, audit and blind test laws $350, storage $100, reserve $100.*
+
 ---
 
 ## 6. About the Researcher & Two-Stage Path
