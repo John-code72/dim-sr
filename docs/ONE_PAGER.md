@@ -64,4 +64,4 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 * **Stage 2 — Industrial Prototyping (Conditional on Stage 1):** Only if Stage 1 demonstrates a clear advantage, test on real experimental sensor streams with robotics or engineering partners.
 
 ---
-*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: [GitHub URL]*
+*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: https://github.com/John-code72/dim-sr*

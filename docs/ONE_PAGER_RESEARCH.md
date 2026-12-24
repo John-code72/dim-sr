@@ -43,4 +43,4 @@ In preliminary internal evaluations across **30 equations** and **7 Gaussian noi
 **Mauricette John Stevens** (Haiti) studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Not formally trained in mathematics or AI, he approaches this project from an interest in psychology, human learning, and cause-and-effect—prototyping `Dim-SR` with AI-assisted tools and explicitly budgeting for an independent methodological and code audit to uphold scientific rigor.
 
 ---
-*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: [GitHub URL]*
+*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: https://github.com/John-code72/dim-sr*
