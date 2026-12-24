@@ -1,6 +1,6 @@
 # Dim-SR — Independent Research Grant Application (Science & Foundations Version)
 
-> **Funding Ask:** **$1,000–$2,000 USD** exploratory research grant (full or partial) to complete independent external validation, state-of-the-art symbolic regression comparisons (`PySR`, `Operon`, `Φ-SO`), and open peer-reviewed publication of **Dim-SR**.
+> **Funding Ask:** **$1,000–$2,000 USD** exploratory research grant (full or partial) to **validate Dim-SR against external baselines (`PySR`, `Operon`, `Φ-SO`), with an independent code and reproducibility audit**, leading to open peer-reviewed publication.
 
 ---
 
@@ -8,7 +8,6 @@
 Recovering interpretable governing equations $y = f(x_1, \dots, x_d)$ from noisy, anonymized experimental data remains a central open problem in scientific machine learning:
 * Black-box neural networks fail to extrapolate out-of-distribution (OOD).
 * Unconstrained symbolic regression (SR) suffers from combinatorial explosion and noise overfitting.
-* Standalone LLMs struggle on newly invented noisy laws where textbook memorization is impossible.
 
 **Core Research Hypothesis:** *Enforcing exact SI dimensional homogeneity and Buckingham $\Pi$ dimensionless grouping at candidate generation time acts as a strong inductive bias that substantially improves noisy OOD law discovery—even at 10–20% noise and with anonymized variables—while expression complexity provides a clear diagnostic boundary between numerical approximation and true symbolic recovery.*
 
@@ -18,25 +17,30 @@ Recovering interpretable governing equations $y = f(x_1, \dots, x_d)$ from noisy
 2. **Noise-Robust Optimization & Selection:** Dimensionless coefficients are fitted via iteratively reweighted **Huber Gauss-Newton** and selected via complexity-penalized normalized **BIC**.
 3. **Three-Level Evaluation Taxonomy:** Distinguishes *Dimensional Validity*, *High-Accuracy OOD Fit* ($R^2_{\text{OOD}} > 0.99$, NRMSE), and *Symbolic Structural Match* (`SymMatch`).
 
-## 3. Preliminary Experimental Results (Internal Frozen-Code, 30-Seed Protocol)
-Across **30 independent random seeds**, **30 equations**, and **7 Gaussian noise levels (`0%`–`20%`)**, toggling only `use_units=True` vs. `False` inside frozen `dimensional_sr.py`:
+## 3. Preliminary Experimental Results (Internal Frozen-Code Protocol, 30 Seeds)
+In preliminary internal evaluations across **30 equations** and **7 Gaussian noise levels (`0%`–`20%`)**, toggling only `use_units=True` vs. `False` inside frozen `dimensional_sr.py` yielded:
 
-| Suite (30 Independent Seeds, Frozen Code) | Noise | With SI (`Dim-SR`) $R^2_{\text{OOD}} > 0.99$ | Without SI $R^2_{\text{OOD}} > 0.99$ | `SymMatch` (With SI) |
+| Preliminary Metric (Internal Protocol, 30 Seeds) | Noise | With SI (`Dim-SR`) $R^2_{\text{OOD}} > 0.99$ | Without SI $R^2_{\text{OOD}} > 0.99$ | `SymMatch` (With SI) |
 | :--- | :---: | :---: | :---: | :---: |
-| **DEV** (15 AI Feynman eqs, 450 trials) | 5% | **79.3%** `[75.4, 82.8]` | 8.9% `[6.6, 11.9]` | — |
-| **HELDOUT** (10 Unseen & Synthetic, 300 trials) | 5% | **99.7%** `[98.1, 99.9]` | 17.7% `[13.8, 22.4]` | **88.3%** `[84.2, 91.5]` |
-| **HELDOUT** (High Noise, 300 trials) | 20% | **86.3%** `[82.0, 89.8]` | 10.3% `[7.4, 14.3]` | **67.0%** `[61.5, 72.1]` |
-| **COMP** (5 Out-of-Family Ops, 150 trials) | 5% | **76.0%** `[68.6, 82.1]` | 0.0% `[0.0, 2.5]` | *(approx., Comp=10.2)* |
+| **DEV** (15 AI Feynman eqs × 30 seeds) | 5% | **79.3%** | 8.9% | — |
+| **HELDOUT** (10 Unseen & Synthetic × 30 seeds) | 5% | **99.7%** | 17.7% | **88.3%** |
+| **HELDOUT** (High Noise, 10 eqs × 30 seeds) | 20% | **86.3%** | 10.3% | **67.0%** |
+| **COMP** (5 Out-of-Family Ops × 30 seeds) | 5% | **76.0%** | 0.0% | *(approx., Comp=10.2)* |
 
-*Note:* Direct comparisons against external SOTA SR engines (`PySR`, `Operon`, `Φ-SO`) and external suites (`SRBench`, `LLM-SRBench`) are **planned deliverables** of this grant and have not yet been executed.
+*Note:* Per-equation confidence intervals, audit of the unconstrained baseline, and matched-budget comparisons against external SR engines (`PySR`, `Operon`, `Φ-SO`) and external suites (`SRBench`, `LLM-SRBench`) are **planned deliverables** of this grant.
 
-## 4. Six-Month Scientific Deliverables & Open-Science Commitment
-* **Months 1–2:** Frozen harness & 30-seed head-to-head benchmarking vs. `PySR`, `Operon`, and unit-guided `Φ-SO`.
+## 4. Six-Month Deliverables & Go / No-Go Criterion
+* **Months 1–2:** Frozen harness & matched-budget benchmarking vs. `PySR`, `Operon`, and unit-guided **`Φ-SO`** (with per-equation confidence intervals).
 * **Months 3–4:** Non-Gaussian corruption tests (outliers, heteroscedastic noise, missing values) + planned evaluation on external reference suites (`SRBench`, `LLM-SRBench`).
-* **Months 5–6:** Public MIT-licensed GitHub repository with exact reproduction scripts, arXiv preprint, and journal submission to *Machine Learning: Science and Technology*.
+* **Months 5–6:** Independent code/reproducibility audit, public MIT-licensed GitHub repository, arXiv preprint, and submission to *Machine Learning: Science and Technology*.
+
+> **Success Criterion:** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. If it shows no advantage, we will report this openly and will not proceed to Stage 2.*
 
 ## 5. Lean Budget ($2,000 USD — Partial Grants Starting at $1,000 USD Welcomed)
-* **Cloud & GPU Compute ($800)** | **External Methodological & Reproducibility Audit ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
+* **CPU/GPU Cloud Compute ($800 — ~120 CPU-node-h + ~150–200 GPU-h)** | **Independent Code & Methodological Audit ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
+
+## 6. About the Researcher
+*[2 lines: Independent AI & scientific computing researcher based in [Location]. Built the `Dim-SR` dimensional symbolic discovery prototype, a 30-seed frozen-code evaluation harness, and reproducible simulation benchmarks.]*
 
 ---
 *Contact: [Your Name] | [Email] | Public Code Repository: [GitHub URL]*
