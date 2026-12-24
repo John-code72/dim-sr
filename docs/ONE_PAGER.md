@@ -34,13 +34,13 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 | Period | Core Activity | Concrete Deliverable |
 | :--- | :--- | :--- |
 | **Month 1** | Freeze core engine & integrate `PySR` / `Operon` / `Φ-SO` harnesses | Reproducible experimental harness |
-| **Month 2** | Head-to-head benchmarking vs. `PySR`, `Operon`, and unit-guided **`Φ-SO`** under matched time budgets | Comparative benchmark report (per-equation CIs) |
+| **Month 2** | Matched-budget benchmarking on 10 held-out laws × 5 seeds × 3 noise levels (`0%`, `5%`, `20%`) × 4 engines (`Dim-SR`, `PySR`, `Operon`, **`Φ-SO`**) = **600 runs on identical CPU nodes, 15 min each (~150 node-hours)** | Comparative benchmark report (per-equation CIs) |
 | **Month 3** | Non-Gaussian noise robustness (outliers, heteroscedastic, missing data) | Multi-noise robustness benchmark |
 | **Month 4** | Planned evaluation on external reference suites (`SRBench` / `LLM-SRBench`) | External benchmark report |
-| **Month 5** | Code cleanup, unit tests, and independent code/reproducibility audit | Public reproducible GitHub repository |
+| **Month 5** | Code cleanup, unit tests, and independent audit (including **new blind laws authored by the auditor after code freeze**) | Public reproducible GitHub repository |
 | **Month 6** | Manuscript finalization & peer-reviewed submission | arXiv preprint & journal submission (*MLST*) |
 
-> **Success Criterion (Go / No-Go Decision Rule):** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. Advantage is defined a priori as a higher `SymMatch` rate on held-out laws, with a 95% per-equation bootstrap confidence interval of the difference strictly above zero. If it shows no advantage, we will report this openly and will not proceed to any follow-on prototyping.*
+> **Success Criterion (Go / No-Go Decision Rule):** *Dim-SR must be compared with `Φ-SO` and `PySR` on held-out laws under identical time budgets. Advantage is defined a priori as a higher `SymMatch` rate on held-out laws, with a 95% per-equation bootstrap confidence interval of the difference strictly above zero. Advantage requires this against both `Φ-SO` and `PySR`. `SymMatch` is assessed by the same predefined procedure for all engines. If it shows no advantage, we will report this openly and will not proceed to any follow-on prototyping.*
 
 ---
 
@@ -48,9 +48,9 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 
 | Budget Category | Allocation (USD) | Purpose |
 | :--- | :---: | :--- |
-| **CPU/GPU Cloud Compute** | **$800** | ~113 CPU-node-hours (10 held-out laws × 5 seeds × 3 noise levels × 3 engines = 450 runs at ~15 min/run) + ~150 GPU-hours (`Φ-SO` RL & external suites) |
+| **CPU/GPU Cloud Compute** | **$800** | ~150 CPU-node-hours for the 600-run comparison (`Dim-SR`, `PySR`, `Operon`, `Φ-SO`), plus additional compute for external suites |
 | **Experiments & Benchmarks** | **$300** | Extended non-Gaussian noise sweeps, ODE suites, and synthetic law suites |
-| **Independent Code & Methodological Audit** | **$350** | Honorarium for an independent collaborator to audit code, methodology, and script reproducibility |
+| **Independent Code & Methodological Audit** | **$350** | Honorarium for an independent collaborator to audit code/reproducibility and author new blind test laws post-freeze |
 | **Infrastructure & Storage** | **$150** | Cloud volumes (~80 GB), experiment tracking, and permanent artifact archiving |
 | **Documentation & Publication** | **$200** | Reproducible notebooks, vector figures, and publication preparation |
 | **Technical Reserve** | **$200** | Contingency for additional compute or reviewer-requested ablations |
