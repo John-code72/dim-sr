@@ -40,7 +40,7 @@ In preliminary internal evaluations across **30 equations** and **7 Gaussian noi
 * **CPU/GPU Cloud Compute ($800 — ~120 CPU-node-h + ~150–200 GPU-h)** | **Independent Code & Methodological Audit ($350)** | **Extended Noise & ODE Benchmarks ($300)** | **Publication & Documentation ($200)** | **Technical Reserve ($200)** | **Storage & Archiving ($150)**.
 
 ## 6. About the Researcher
-*[2 lines: Independent AI & scientific computing researcher based in [Location]. Built the `Dim-SR` dimensional symbolic discovery prototype, a 30-seed frozen-code evaluation harness, and reproducible simulation benchmarks.]*
+**Mauricette John Stevens** (Haiti) studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Not formally trained in mathematics or AI, he approaches this project from an interest in psychology, human learning, and cause-and-effect—prototyping `Dim-SR` with AI-assisted tools and explicitly budgeting for an independent methodological and code audit to uphold scientific rigor.
 
 ---
-*Contact: [Your Name] | [Email] | Public Code Repository: [GitHub URL]*
+*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: [GitHub URL]*

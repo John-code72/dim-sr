@@ -59,9 +59,9 @@ In preliminary internal evaluations on frozen `dimensional_sr.py` across **30 eq
 ---
 
 ## 6. About the Researcher & Two-Stage Path
-* **Researcher Background:** *[2 lines: e.g., Independent AI & scientific computing researcher based in [Location]. Built the `Dim-SR` dimensional symbolic discovery prototype, a 30-seed frozen-code evaluation harness, and real-time physical simulation testbeds.]*
+* **Researcher Background:** **Mauricette John Stevens** (Haiti) studied Psychoeducation at the **Université d'État d'Haïti (Campus Henry Christophe de Limonade)**. Coming from psychology rather than a formal mathematics or AI background, he explores how systems can learn cause-and-effect rather than pure memorization—building the `Dim-SR` prototype with AI-assisted development tools and explicitly budgeting for an independent technical and methodological audit to ensure scientific rigor.
 * **Stage 1 — Scientific Validation (Current Ask, Months 1–6):** Establish public reproducibility, matched-budget comparisons against `Φ-SO`/`PySR`/`Operon`, and honest failure boundaries.
 * **Stage 2 — Industrial Prototyping (Conditional on Stage 1):** Only if Stage 1 demonstrates a clear advantage, test on real experimental sensor streams with robotics or engineering partners.
 
 ---
-*Contact: [Your Name] | [Email] | Public Code Repository: [GitHub URL]*
+*Contact: Mauricette John Stevens | stevensmauricette5@gmail.com | Public Code Repository: [GitHub URL]*

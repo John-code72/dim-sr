@@ -36,4 +36,4 @@ In internal frozen-code ablations (30 independent seeds, 30 equations, 7 noise l
 3. **Preprint & Peer-Reviewed Submission:** Public arXiv preprint acknowledging compute grant support, followed by submission to *Machine Learning: Science and Technology*.
 
 ---
-*Contact: [Your Name] | [Email] | Public Code Repository: [GitHub URL]*
+*Applicant: Mauricette John Stevens (Haiti — Psychoeducation, Université d'État d'Haïti, Campus Henry Christophe de Limonade; independent explorer building Dim-SR with AI-assisted tooling & independent audit) | stevensmauricette5@gmail.com | Public Code Repository: [GitHub URL]*
