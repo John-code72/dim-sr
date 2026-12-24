@@ -251,31 +251,64 @@
     <section class="card">
       <h2>1. Experiment Setup</h2>
 
-      <label for="preset">Benchmark / Synthetic Law</label>
-      <select id="preset">
-        <option value="inv_sq">U01 — Inverse-Square Intensity: P / (4π r²)</option>
-        <option value="stokes">U02 — Stokes Viscous Drag: 6π η r v</option>
-        <option value="braking">F11 — Autonomous Braking: v₀ τ + v₀² / (2 μ g)</option>
-        <option value="rc">U04 — RC Circuit Discharge: V₀ exp(-t / (R C))</option>
-        <option value="inv_exp">INV02 — Invented Synthetic Law: 1.63 x₀ exp(-2.41 x₁ / x₂)</option>
-        <option value="inv_rat">INV03 — Invented Rational Law: 4.25 x₀ x₁ / (x₂ + 1.85 x₁)</option>
-      </select>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" id="tabPreset" class="btn-link" style="flex:1;cursor:pointer;border-color:#38bdf8;color:#38bdf8;">Preset Laws</button>
+        <button type="button" id="tabCustom" class="btn-link" style="flex:1;cursor:pointer;">Custom CSV Input</button>
+      </div>
 
-      <label>
-        <div class="slider-row">
-          <span>Gaussian Measurement Noise (σ)</span>
-          <span class="val-pill" id="noiseVal">5%</span>
-        </div>
-      </label>
-      <input type="range" id="noise" min="0" max="20" step="1" value="5" />
+      <div id="presetControls">
+        <label for="preset">Benchmark / Synthetic Law</label>
+        <select id="preset">
+          <option value="inv_sq">U01 — Inverse-Square Intensity: P / (4π r²)</option>
+          <option value="stokes">U02 — Stokes Viscous Drag: 6π η r v</option>
+          <option value="braking">F11 — Autonomous Braking: v₀ τ + v₀² / (2 μ g)</option>
+          <option value="rc">U04 — RC Circuit Discharge: V₀ exp(-t / (R C))</option>
+          <option value="inv_exp">INV02 — Invented Synthetic Law: 1.63 x₀ exp(-2.41 x₁ / x₂)</option>
+          <option value="inv_rat">INV03 — Invented Rational Law: 4.25 x₀ x₁ / (x₂ + 1.85 x₁)</option>
+        </select>
 
-      <label>
-        <div class="slider-row">
-          <span>Training Samples (N_train)</span>
-          <span class="val-pill" id="nVal">160</span>
-        </div>
-      </label>
-      <input type="range" id="nsamples" min="40" max="320" step="20" value="160" />
+        <label>
+          <div class="slider-row">
+            <span>Gaussian Measurement Noise (σ)</span>
+            <span class="val-pill" id="noiseVal">5%</span>
+          </div>
+        </label>
+        <input type="range" id="noise" min="0" max="20" step="1" value="5" />
+
+        <label>
+          <div class="slider-row">
+            <span>Training Samples (N_train)</span>
+            <span class="val-pill" id="nVal">160</span>
+          </div>
+        </label>
+        <input type="range" id="nsamples" min="40" max="320" step="20" value="160" />
+      </div>
+
+      <div id="customControls" style="display:none;">
+        <label for="csvFile">Upload CSV file (columns: x0, x1, ..., y)</label>
+        <input type="file" id="csvFile" accept=".csv,.txt" style="width:100%;font-size:12px;color:#93a4cc;" />
+
+        <label for="customCsv">Or paste measurements (CSV rows: x0, x1, ..., y)</label>
+        <textarea id="customCsv" rows="6" placeholder="x0,x1,y&#10;2.0,1.0,19.62&#10;3.0,2.0,58.86&#10;...">x0,x1,y
+1.5,2.0,3.1
+2.0,3.0,6.0
+3.0,4.0,11.9
+4.0,5.0,20.1
+5.0,6.0,29.8
+6.0,7.0,42.2
+7.0,8.0,55.9
+8.0,9.0,72.1
+9.0,10.0,89.8
+10.0,11.0,110.2
+12.0,13.0,155.9
+14.0,15.0,210.4</textarea>
+
+        <label for="customUnits">SI Unit Vectors [m,kg,s,A,K,mol] (1 line per var, last line = y)</label>
+        <textarea id="customUnits" rows="3" style="font-family:'JetBrains Mono',monospace;font-size:12px;">0,1,0,0,0,0
+1,0,-2,0,0,0
+1,1,-2,0,0,0</textarea>
+        <div class="note" style="margin-top:4px;">Example above: x0=mass [kg], x1=accel [m/s²], y=Force [kg·m/s²]. Last 25% of rows are held out for test R².</div>
+      </div>
 
       <button class="btn-primary" id="runBtn">Discover Law (With SI vs. Without SI)</button>
 
@@ -804,13 +837,132 @@
       drawPlot(prob, mSi, mNo, noisePct, rng);
     }
 
+    let mode = "preset";
+
+    function drawCustomPlot(Xtr, ytr, Xte, yte, mSi, mNo) {
+      const canvas = document.getElementById("plot");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const pad = { l: 64, r: 24, t: 24, b: 40 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+      const allX = [...Xtr, ...Xte].map(r => r[0]);
+      const allY = [...ytr, ...yte];
+      const xMin = Math.min(...allX), xMax = Math.max(...allX) + 1e-6;
+      const yMin = Math.min(...allY), yMax = Math.max(...allY);
+      const span = Math.max(yMax - yMin, 1e-3);
+      const yLo = yMin - 0.15 * span, yHi = yMax + 0.2 * span;
+
+      const toX = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const toY = (v) => pad.t + ph - ((Math.max(yLo - span, Math.min(yHi + span, v)) - yLo) / (yHi - yLo)) * ph;
+
+      ctx.strokeStyle = "#1e293b";
+      for (let g = 0; g <= 4; g++) {
+        const gy = pad.t + (ph * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+        ctx.fillStyle = "#93a4cc";
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText((yHi - ((yHi - yLo) * g) / 4).toPrecision(3), 8, gy + 4);
+      }
+
+      // Plot train points (blue), test points (white), SI predictions (green), No-SI predictions (red)
+      Xtr.forEach((r, i) => {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.beginPath(); ctx.arc(toX(r[0]), toY(ytr[i]), 4, 0, Math.PI * 2); ctx.fill();
+      });
+      Xte.forEach((r, i) => {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(toX(r[0]), toY(yte[i]), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath(); ctx.arc(toX(r[0]), toY(mSi.predict(r)), 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath(); ctx.arc(toX(r[0]), toY(mNo.predict(r)), 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#93a4cc";
+      ctx.fillText(`Custom Data: x0 (${xMin.toPrecision(3)} → ${xMax.toPrecision(3)})`, pad.l + pw / 2 - 70, H - 10);
+    }
+
+    function runCustomExperiment() {
+      const rawLines = document.getElementById("customCsv").value.trim().split(/\r?\n/).filter(l => l.trim());
+      if (rawLines.length < 6) { alert("Please enter at least 6 data rows."); return; }
+      const firstParts = rawLines[0].split(",").map(s => s.trim());
+      const hasHeader = firstParts.some(p => Number.isNaN(Number(p)));
+      const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
+      const rows = dataLines.map(l => l.split(",").map(s => Number(s.trim()))).filter(r => r.every(Number.isFinite));
+      if (rows.length < 6 || rows[0].length < 2) { alert("Invalid CSV format. Need numeric columns x0,...,y."); return; }
+
+      const d = rows[0].length - 1;
+      const vars = Array.from({ length: d }, (_, i) => `x${i}`);
+      const unitLines = document.getElementById("customUnits").value.trim().split(/\r?\n/).filter(l => l.trim());
+      const parsedUnits = unitLines.map(l => l.split(",").map(s => Number(s.trim())));
+      const units = vars.map((_, i) => (parsedUnits[i] && parsedUnits[i].length === 6) ? parsedUnits[i] : [0,0,0,0,0,0]);
+      const outUnit = (parsedUnits[d] && parsedUnits[d].length === 6) ? parsedUnits[d] : [0,0,0,0,0,0];
+
+      const tbody = document.querySelector("#siTable tbody");
+      tbody.innerHTML = "";
+      vars.forEach((v, i) => {
+        tbody.innerHTML += `<tr><td>${v}</td><td>[${units[i].join(",")}]</td><td>custom CSV</td></tr>`;
+      });
+      tbody.innerHTML += `<tr><td><strong>y</strong></td><td><strong>[${outUnit.join(",")}]</strong></td><td>target</td></tr>`;
+
+      const split = Math.max(4, Math.floor(rows.length * 0.75));
+      const Xtr = rows.slice(0, split).map(r => r.slice(0, d));
+      const ytr = rows.slice(0, split).map(r => r[d]);
+      const Xte = rows.slice(split).map(r => r.slice(0, d));
+      const yte = rows.slice(split).map(r => r[d]);
+
+      const mSi = fitDimSR(Xtr, ytr, vars, units, outUnit, true);
+      const mNo = fitDimSR(Xtr, ytr, vars, units, outUnit, false);
+      const metSi = calcMetrics(yte, Xte.map(r => mSi.predict(r)));
+      const metNo = calcMetrics(yte, Xte.map(r => mNo.predict(r)));
+
+      document.getElementById("siFormula").textContent = mSi.expr;
+      document.getElementById("siR2").textContent = metSi.r2.toFixed(4);
+      document.getElementById("siNrmse").textContent = metSi.nrmse.toFixed(4);
+      document.getElementById("siCands").textContent = mSi.nCands;
+      document.getElementById("siTime").textContent = `${mSi.elapsedMs.toFixed(1)} ms`;
+
+      document.getElementById("noFormula").textContent = mNo.expr;
+      document.getElementById("noR2").textContent = metNo.r2 < -9 ? "< -10.0" : metNo.r2.toFixed(4);
+      document.getElementById("noNrmse").textContent = metNo.nrmse > 9 ? "> 10.0" : metNo.nrmse.toFixed(4);
+      document.getElementById("noCands").textContent = mNo.nCands;
+      document.getElementById("noTime").textContent = `${mNo.elapsedMs.toFixed(1)} ms`;
+
+      document.getElementById("basisBox").innerHTML =
+        `<div><strong>SI Target Basis (ℬ_Y):</strong> ${mSi.basisY.slice(0,5).map(b => b.name).join(", ") || "none"}</div>` +
+        `<div style="margin-top:4px;"><strong>Buckingham Π Groups (ℬ_Π):</strong> ${mSi.basisPi.slice(0,5).map(b => b.name).join(", ") || "none"}</div>`;
+
+      drawCustomPlot(Xtr, ytr, Xte, yte, mSi, mNo);
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("presetControls").style.display = m === "preset" ? "block" : "none";
+      document.getElementById("customControls").style.display = m === "custom" ? "block" : "none";
+      document.getElementById("tabPreset").style.borderColor = m === "preset" ? "#38bdf8" : "#25345c";
+      document.getElementById("tabPreset").style.color = m === "preset" ? "#38bdf8" : "#e8eefc";
+      document.getElementById("tabCustom").style.borderColor = m === "custom" ? "#38bdf8" : "#25345c";
+      document.getElementById("tabCustom").style.color = m === "custom" ? "#38bdf8" : "#e8eefc";
+      if (m === "preset") runExperiment(); else runCustomExperiment();
+    }
+
+    document.getElementById("tabPreset").addEventListener("click", () => setMode("preset"));
+    document.getElementById("tabCustom").addEventListener("click", () => setMode("custom"));
+    document.getElementById("csvFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("customCsv").value = reader.result; runCustomExperiment(); };
+      reader.readAsText(f);
+    });
     document.getElementById("noise").addEventListener("input", (e) => {
       document.getElementById("noiseVal").textContent = `${e.target.value}%`;
     });
     document.getElementById("nsamples").addEventListener("input", (e) => {
       document.getElementById("nVal").textContent = e.target.value;
     });
-    document.getElementById("runBtn").addEventListener("click", runExperiment);
+    document.getElementById("runBtn").addEventListener("click", () => mode === "preset" ? runExperiment() : runCustomExperiment());
     document.getElementById("preset").addEventListener("change", runExperiment);
     window.addEventListener("load", runExperiment);
   </script>
